@@ -61,10 +61,60 @@ def summarize(df, by):
     ).round(1)
 
 
+def evaluate_checkpoint(path, sticky_p=0.25, level="1-1", greedy=False):
+    import torch
+    from stable_baselines3 import PPO
+    torch.set_num_threads(1)
+    zero = {"learning_rate": 0.0, "lr_schedule": lambda _: 0.0, "clip_range": lambda _: 0.0}
+    model = PPO.load(path, device="cpu", custom_objects=zero)
+    env = make_env("full", sticky_p, level)
+    act = lambda obs, t: int(model.predict(obs, deterministic=greedy)[0])
+    steps = int(Path(path).stem.split("_")[1])
+    rows = []
+    for s in EVAL_SEEDS:
+        torch.manual_seed(s)
+        rows.append({"run": Path(path).parent.name, "steps": steps, **run_episode(env, act, s)})
+    env.close()
+    return rows
+
+
+def evaluate_runs(runs, sticky_p, level, workers, greedy=False):
+    from multiprocessing import Pool
+    out_dir = Path("results/eval") / f"{level}_p{sticky_p}{'_greedy' if greedy else ''}"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    todo = [r for r in runs if not (out_dir / f"{r}.csv").exists()]
+    tasks = [(str(p), sticky_p, level, greedy) for r in todo for p in Path("checkpoints", r).glob("ppo_*_steps.zip")]
+    with Pool(workers) as pool:
+        rows = [row for chunk in pool.starmap(evaluate_checkpoint, tasks) for row in chunk]
+    if rows:
+        df = pd.DataFrame(rows).sort_values(["run", "steps", "seed"])
+        for run, part in df.groupby("run"):
+            part.to_csv(out_dir / f"{run}.csv", index=False)
+    return pd.concat([pd.read_csv(out_dir / f"{r}.csv") for r in runs])
+
+
 if __name__ == "__main__":
+    import argparse
+    import os
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs", nargs="*")
+    parser.add_argument("--sticky", type=float, default=0.25)
+    parser.add_argument("--level", default="1-1")
+    parser.add_argument("--greedy", action="store_true")
+    parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    args = parser.parse_args()
     Path("results").mkdir(exist_ok=True)
-    df = baselines()
-    df.to_csv("results/baselines.csv", index=False)
-    print(summarize(df, "policy"))
-    print()
-    print(pd.crosstab(df["policy"], df["cause"]))
+    if not args.runs:
+        df = baselines()
+        df.to_csv("results/baselines.csv", index=False)
+        print(summarize(df, "policy"))
+        print()
+        print(pd.crosstab(df["policy"], df["cause"]))
+    else:
+        df = evaluate_runs(args.runs, args.sticky, args.level, args.workers, args.greedy)
+        df["completion_pct"] = 100 * df["flag"]
+        table = df.pivot_table(index="steps", columns="run", values=["completion_pct", "x_max"], aggfunc="mean").round(0)
+        print(table.to_string())
+        last = df[df["steps"] == df["steps"].max()]
+        print("\nFinal checkpoint, end causes:")
+        print(pd.crosstab(last["run"], last["cause"]))
