@@ -1,0 +1,16 @@
+run,variant,first_step_with_50pct_completion
+full_s0,full,1250000.0
+full_s1,full,1000000.0
+full_s2,full,750000.0
+full_s3,full,500000.0
+full_s4,full,750000.0
+prog_s0,prog,2500000.0
+prog_s1,prog,1750000.0
+prog_s2,prog,750000.0
+prog_s3,prog,1000000.0
+prog_s4,prog,500000.0
+sparse_s0,sparse,
+sparse_s1,sparse,
+sparse_s2,sparse,
+sparse_s3,sparse,
+sparse_s4,sparse,

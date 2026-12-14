@@ -1,0 +1,13 @@
+condition,comparison,basis,metric,R_full_mean,R_prog_mean,permutation_p
+"World 1-1, sticky p=0.25",R_full vs R_prog,final checkpoint (primary),completion,53.0,71.0,0.294
+"World 1-1, sticky p=0.25",R_full vs R_prog,final checkpoint (primary),x_max,2396.13,2720.79,0.23
+"World 1-1, sticky p=0.25",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",completion,53.333,73.333,0.032
+"World 1-1, sticky p=0.25",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",x_max,2450.59,2767.41,0.04
+"World 1-1, sticky p=0.5",R_full vs R_prog,final checkpoint (primary),completion,21.0,35.0,0.206
+"World 1-1, sticky p=0.5",R_full vs R_prog,final checkpoint (primary),x_max,1871.39,2165.66,0.222
+"World 1-1, sticky p=0.5",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",completion,29.667,39.0,0.167
+"World 1-1, sticky p=0.5",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",x_max,2070.65,2291.527,0.071
+"World 1-2 (unseen), p=0.25",R_full vs R_prog,final checkpoint (primary),completion,0.0,0.0,1.0
+"World 1-2 (unseen), p=0.25",R_full vs R_prog,final checkpoint (primary),x_max,232.91,389.51,0.151
+"World 1-2 (unseen), p=0.25",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",completion,0.0,0.0,1.0
+"World 1-2 (unseen), p=0.25",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",x_max,251.747,418.653,0.024
