@@ -16,10 +16,10 @@ def record(run, seed, level="1-1", sticky_p=0.25, steps=3_000_000):
     env = make_env("full", sticky_p, level, render_mode="rgb_array")
     torch.manual_seed(seed)
     obs, info = env.reset(seed=seed)
-    frames, done = [env.render()], False
+    frames, done = [env.render().copy()], False
     while not done:
         obs, _, terminated, truncated, info = env.step(int(model.predict(obs, deterministic=False)[0]))
-        frames.append(env.render())
+        frames.append(env.render().copy())
         done = terminated or truncated
     env.close()
     out = Path("videos") / f"{run}_{level}_p{sticky_p}_seed{seed}.mp4"

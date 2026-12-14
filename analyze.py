@@ -41,8 +41,10 @@ def permutation_p(a, b):
 def summary_tables():
     rows, stats = [], []
     for cond, title in CONDITIONS.items():
-        runs = per_run(load(cond))
+        episodes = load(cond)
+        runs = per_run(episodes)
         final = runs[runs["steps"] == FINAL]
+        flags = episodes[(episodes["steps"] == FINAL) & episodes["flag"]]
         last3 = runs[runs["steps"] >= FINAL - 500_000].groupby(["variant", "run"], as_index=False)[["completion", "x_max"]].mean()
         for v in VARIANTS + ["zoo_full"]:
             f = final[final["variant"] == v]
@@ -50,7 +52,10 @@ def summary_tables():
                 continue
             rows.append({"condition": title, "policy": LABELS[v], "seeds": len(f),
                          "completion_mean": f["completion"].mean(), "completion_sd": f["completion"].std(),
-                         "x_mean": f["x_max"].mean(), "x_sd": f["x_max"].std()})
+                         "x_mean": f["x_max"].mean(), "x_sd": f["x_max"].std(),
+                         "flag_episodes": int((flags["variant"] == v).sum()),
+                         "time_left_at_flag_mean": flags.loc[flags["variant"] == v, "time_left"].mean(),
+                         "time_left_at_flag_sd": flags.loc[flags["variant"] == v, "time_left"].std()})
         for label, data in [("final checkpoint (primary)", final), ("mean of last 3 checkpoints (secondary, chosen after seeing data)", last3)]:
             a, b = data[data["variant"] == "full"], data[data["variant"] == "prog"]
             for metric in ["completion", "x_max"]:
@@ -184,6 +189,30 @@ def failure_causes():
     plt.close(fig)
 
 
+def death_locations():
+    df = load("1-1_p0.25")
+    df = df[(df["steps"] == FINAL) & ~df["flag"] & df["variant"].isin(VARIANTS)]
+    bins = np.arange(0, 3300, 100)
+    fig, axes = plt.subplots(3, 1, figsize=(11, 6.5), sharex=True, sharey=True)
+    for ax, v in zip(axes, VARIANTS):
+        g = df[df["variant"] == v]
+        bottom = np.zeros(len(bins) - 1)
+        for cause in ["enemy", "pit", "timeout"]:
+            counts, _ = np.histogram(g.loc[g["cause"] == cause, "x_max"], bins)
+            ax.bar(bins[:-1] + 50, counts, 92, bottom=bottom, color=CAUSE_COLORS[cause], label=cause)
+            bottom += counts
+        ax.set_title(f"{LABELS[v]}: {len(g)} failed episodes of 100", fontsize=10, loc="left")
+        ax.set_ylabel("Episodes")
+        ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+        for s in ["top", "right"]:
+            ax.spines[s].set_visible(False)
+    axes[-1].set_xlabel("Furthest x reached before the episode ended (flag at x = 3161)")
+    axes[0].legend(frameon=False, title="Episode ended by", loc="upper right")
+    fig.tight_layout()
+    fig.savefig(FIG / "death_locations.png", dpi=200)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     FIG.mkdir(exist_ok=True)
     table, stats = summary_tables()
@@ -195,6 +224,7 @@ if __name__ == "__main__":
     hparam_comparison()
     robustness()
     failure_causes()
+    death_locations()
     pd.set_option("display.width", 200)
     print(table.to_string(index=False))
     print()

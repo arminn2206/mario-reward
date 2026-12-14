@@ -65,7 +65,7 @@ Evaluating all checkpoints of 15 runs takes about 15-40 min per condition.
 | `mario_env.py` | Environment: sticky actions, reward variants, frame skip, time limit, 84×84 grayscale, 4-frame stack |
 | `train.py` | PPO training (Stable-Baselines3), checkpoints every 250k steps |
 | `evaluate.py` | Baselines, checkpoint evaluation, end-cause classification (flag / enemy / pit / timeout / truncated) |
-| `analyze.py` | Aggregate tables, permutation tests, figures |
+| `analyze.py` | Aggregate tables (incl. time left at the flag), permutation tests, figures (learning curves, robustness, end causes, death locations, settings comparison) |
 | `record.py` | Replays one evaluation episode and saves it as MP4 |
 | `test_env.py` | Checks reward wrappers against the game's own reward terms and seed reproducibility |
 | `check_install.py` | Checks versions, GPU and the emulator |
@@ -109,6 +109,7 @@ The Mario settings follow the documented World 1-1 settings of the Mario-PPO pro
 |---|---|---|
 | Rewards as defined | Same, × 0.1 | Without scaling, policy entropy collapsed to ~0 within 30k steps in 2/2 test seeds |
 | rl-baselines3-zoo Atari settings | Mario-PPO settings (table above) | Atari settings: 0 % completion after 3M steps (3 seeds) |
+| Discount γ = 0.99 (horizon ≈ 100 decisions) | γ = 0.9 (horizon ≈ 10 decisions), part of the Mario-PPO settings | Same reason; consequence: the flag reward of R_sparse is discounted to almost nothing unless the flag is within a few decisions |
 | Greedy evaluation | Sampled actions, seeded | Greedy agents got stuck against the first pipe |
 | Truncation at 3,000 decisions | Unchanged, but the in-game clock ends episodes first | Measured: clock runs out after 2,005 decisions |
 
