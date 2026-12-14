@@ -58,7 +58,7 @@ Install PyTorch **before** `requirements.txt`, otherwise pip installs the CPU-on
 | Videos | `python record.py prog_s4 1000` (add `--level 1-2`) | `videos/*.mp4`; also prints the share of each action in the episode |
 | Reward-scale check (diagnostic, not stored) | `python train.py --variant full --seed 0 --steps 30720 --reward-scale 1.0 --name scale1_s0` (and seed 1; compare with `--reward-scale 0.1`) | `results/train/<name>/progress.csv` (`train/entropy_loss`) |
 
-One training run took 2.3-3.3 h (250-365 steps/s) on an RTX 4060 Laptop GPU with a Ryzen 7 7435HS, 8 parallel environments.
+One training run took 2.3-3.3 h (253-365 steps/s) on an RTX 4060 Laptop GPU with a Ryzen 7 7435HS, 8 parallel environments.
 Evaluating all checkpoints of 15 runs takes about 15-40 min per condition.
 
 ## Files
