@@ -1,0 +1,14 @@
+python train.py --variant prog --seed 0
+python train.py --variant sparse --seed 0
+python train.py --variant full --seed 1
+python train.py --variant prog --seed 1
+python train.py --variant sparse --seed 1
+python train.py --variant full --seed 2
+python train.py --variant prog --seed 2
+python train.py --variant sparse --seed 2
+python train.py --variant full --seed 3
+python train.py --variant prog --seed 3
+python train.py --variant sparse --seed 3
+python train.py --variant full --seed 4
+python train.py --variant prog --seed 4
+python train.py --variant sparse --seed 4
