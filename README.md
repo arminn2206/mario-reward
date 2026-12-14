@@ -18,11 +18,12 @@ All rewards are multiplied by 0.1 before training (same constant for every varia
 | Condition | R_full completion | R_prog completion | R_sparse completion |
 |---|---|---|---|
 | World 1-1, sticky p=0.25 (training condition) | 53 ± 28 % | 71 ± 14 % | 0 % |
+| Same, greedy actions (most likely action) | 37 ± 22 % | 57 ± 16 % | 0 % |
 | World 1-1, sticky p=0.5 | 21 ± 15 % | 35 ± 15 % | 0 % |
 | World 1-2 (never seen in training) | 0 % | 0 % | 0 % |
 
 Baselines on World 1-1: random policy and fixed "run and jump" script both complete 0 % (furthest x 646 and 1515; flag at x = 3161).
-R_full vs R_prog at the final checkpoint: exact permutation test p = 0.29 (World 1-1), not significant with 5 seeds.
+R_full vs R_prog at the final checkpoint: exact permutation test p = 0.29 (World 1-1, sampled) and p = 0.16 (greedy), not significant with 5 seeds.
 Full tables: `results/summary.csv`, `results/stats.csv`. Figures: `figures/`.
 
 ## Setup (Windows 11, tested)
@@ -52,6 +53,7 @@ Install PyTorch **before** `requirements.txt`, otherwise pip installs the CPU-on
 | Atari-settings comparison | `python train.py --variant full --seed 0 --hparams zoo --name zoo_full_s0` (seeds 0-2) | |
 | Evaluate checkpoints | `python evaluate.py full_s0 prog_s0 ...` | `results/eval/1-1_p0.25/<run>.csv` |
 | Robustness | add `--sticky 0.5` or `--level 1-2` | `results/eval/1-1_p0.5/`, `results/eval/1-2_p0.25/` |
+| Greedy evaluation of final agents | add `--greedy --steps 3000000` | `results/eval/1-1_p0.25_greedy/` |
 | Tables, statistics, figures | `python analyze.py` | `results/summary.csv`, `stats.csv`, `sample_efficiency.csv`, `figures/*.png` |
 | Videos | `python record.py prog_s4 1000` (add `--level 1-2`) | `videos/*.mp4` |
 
@@ -100,7 +102,8 @@ The Mario settings follow the documented World 1-1 settings of the Mario-PPO pro
 
 - Training seed `s` (0-4) sets the network initialisation; the 8 training environments use seeds `100·s + 0…7`.
 - Evaluation uses seeds 1000-1019 for every policy (same sticky-action randomness for all policies).
-- Evaluation actions are **sampled** from the policy (seeded), following rl-baselines3-zoo practice for Atari. Greedy actions got stuck at the first pipe in 2 of the 3 agents tested (Atari-settings agents); greedy results are not reported.
+- Main evaluation: actions are **sampled** from the learned policy with fixed seeds (rl-baselines3-zoo practice for Atari). This stochasticity is part of the evaluated policy; no extra exploration is added.
+- Greedy evaluation (most likely action) of all 15 final agents is reported as well. It gives lower completion (R_full 37 %, R_prog 57 %, R_sparse 0 %), mainly because greedy policies get stuck at obstacles until the clock runs out (17-18 % of episodes vs. ≤ 1 % when sampled). The ranking of the reward variants is the same under both protocols.
 - Metrics per checkpoint: completion rate, furthest x, end cause; mean ± SD across the 5 seeds.
 
 ## Changes from the approved proposal
@@ -110,7 +113,7 @@ The Mario settings follow the documented World 1-1 settings of the Mario-PPO pro
 | Rewards as defined | Same, × 0.1 | Without scaling, policy entropy collapsed to ~0 within 30k steps in 2/2 test seeds |
 | rl-baselines3-zoo Atari settings | Mario-PPO settings (table above) | Atari settings: 0 % completion after 3M steps (3 seeds) |
 | Discount γ = 0.99 (horizon ≈ 100 decisions) | γ = 0.9 (horizon ≈ 10 decisions), part of the Mario-PPO settings | Same reason; consequence: the flag reward of R_sparse is discounted to almost nothing unless the flag is within a few decisions |
-| Greedy evaluation | Sampled actions, seeded | Greedy agents got stuck against the first pipe |
+| Greedy evaluation | Sampled actions (main) + greedy (also reported) | Greedy agents get stuck at obstacles much more often (timeouts 17-18 % vs ≤ 1 %); both are reported, same ranking |
 | Truncation at 3,000 decisions | Unchanged, but the in-game clock ends episodes first | Measured: clock runs out after 2,005 decisions |
 
 ## Software versions
