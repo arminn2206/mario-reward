@@ -78,12 +78,13 @@ def evaluate_checkpoint(path, sticky_p=0.25, level="1-1", greedy=False):
     return rows
 
 
-def evaluate_runs(runs, sticky_p, level, workers, greedy=False):
+def evaluate_runs(runs, sticky_p, level, workers, greedy=False, steps=None):
     from multiprocessing import Pool
     out_dir = Path("results/eval") / f"{level}_p{sticky_p}{'_greedy' if greedy else ''}"
     out_dir.mkdir(parents=True, exist_ok=True)
     todo = [r for r in runs if not (out_dir / f"{r}.csv").exists()]
-    tasks = [(str(p), sticky_p, level, greedy) for r in todo for p in Path("checkpoints", r).glob("ppo_*_steps.zip")]
+    pattern = f"ppo_{steps}_steps.zip" if steps else "ppo_*_steps.zip"
+    tasks = [(str(p), sticky_p, level, greedy) for r in todo for p in Path("checkpoints", r).glob(pattern)]
     with Pool(workers) as pool:
         rows = [row for chunk in pool.starmap(evaluate_checkpoint, tasks) for row in chunk]
     if rows:
@@ -101,6 +102,7 @@ if __name__ == "__main__":
     parser.add_argument("--sticky", type=float, default=0.25)
     parser.add_argument("--level", default="1-1")
     parser.add_argument("--greedy", action="store_true")
+    parser.add_argument("--steps", type=int, default=None)
     parser.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     args = parser.parse_args()
     Path("results").mkdir(exist_ok=True)
@@ -111,7 +113,7 @@ if __name__ == "__main__":
         print()
         print(pd.crosstab(df["policy"], df["cause"]))
     else:
-        df = evaluate_runs(args.runs, args.sticky, args.level, args.workers, args.greedy)
+        df = evaluate_runs(args.runs, args.sticky, args.level, args.workers, args.greedy, args.steps)
         df["completion_pct"] = 100 * df["flag"]
         table = df.pivot_table(index="steps", columns="run", values=["completion_pct", "x_max"], aggfunc="mean").round(0)
         print(table.to_string())

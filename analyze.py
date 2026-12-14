@@ -12,8 +12,10 @@ VARIANTS = ["full", "prog", "sparse"]
 LABELS = {"full": "R_full", "prog": "R_prog", "sparse": "R_sparse", "zoo_full": "R_full (Atari settings)"}
 COLORS = {"full": "#257de0", "prog": "#f47230", "sparse": "#00b894", "zoo_full": "#8c8c8c"}
 CAUSE_COLORS = {"flag": "#257de0", "enemy": "#f47230", "pit": "#00b894", "timeout": "#f2a600"}
-CONDITIONS = {"1-1_p0.25": "World 1-1, sticky p=0.25", "1-1_p0.5": "World 1-1, sticky p=0.5", "1-2_p0.25": "World 1-2 (unseen), p=0.25"}
+CONDITIONS = {"1-1_p0.25": "World 1-1, sticky p=0.25", "1-1_p0.25_greedy": "World 1-1, p=0.25, greedy actions",
+              "1-1_p0.5": "World 1-1, sticky p=0.5", "1-2_p0.25": "World 1-2 (unseen), p=0.25"}
 FINAL = 3_000_000
+CONDITIONS = {k: v for k, v in CONDITIONS.items() if (Path("results/eval") / k).exists()}
 OUT = Path("results")
 FIG = Path("figures")
 
@@ -137,7 +139,7 @@ def hparam_comparison():
 
 
 def robustness():
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
+    fig, axes = plt.subplots(1, 2, figsize=(4 * len(CONDITIONS), 4.5))
     width = 0.26
     for j, metric in enumerate(["completion", "x_max"]):
         ax = axes[j]
@@ -166,7 +168,7 @@ def robustness():
 
 
 def failure_causes():
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.2), sharey=True)
+    fig, axes = plt.subplots(1, len(CONDITIONS), figsize=(4.4 * len(CONDITIONS), 4.2), sharey=True)
     for ax, (cond, title) in zip(axes, CONDITIONS.items()):
         df = load(cond)
         df = df[(df["steps"] == FINAL) & df["variant"].isin(VARIANTS)]
