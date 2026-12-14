@@ -82,4 +82,14 @@ while not done:
     done = terminated or truncated
 print("scripted policy without sticky actions reaches x =", info["x_pos_max"])
 assert info["x_pos_max"] == 1804
+env = make_env("full", sticky_p=0.0)
+env.reset(seed=0)
+total, t, done = 0.0, 0, False
+while not done:
+    _, r, terminated, truncated, info = env.step(0)
+    total += r
+    t += 1
+    done = terminated or truncated
+print(f"standing still: clock ends the episode after {t} decisions, time left {info['time']}, R_full return {total:.0f}")
+assert terminated and not truncated and info["time"] == 0 and t == 2005 and total == -425
 print("ALL ENVIRONMENT TESTS PASSED")

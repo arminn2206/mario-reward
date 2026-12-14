@@ -55,7 +55,8 @@ Install PyTorch **before** `requirements.txt`, otherwise pip installs the CPU-on
 | Robustness | add `--sticky 0.5` or `--level 1-2` | `results/eval/1-1_p0.5/`, `results/eval/1-2_p0.25/` |
 | Greedy evaluation of final agents | add `--greedy --steps 3000000` | `results/eval/1-1_p0.25_greedy/` |
 | Tables, statistics, figures | `python analyze.py` | `results/summary.csv`, `stats.csv`, `sample_efficiency.csv`, `figures/*.png` |
-| Videos | `python record.py prog_s4 1000` (add `--level 1-2`) | `videos/*.mp4` |
+| Videos | `python record.py prog_s4 1000` (add `--level 1-2`) | `videos/*.mp4`; also prints the share of each action in the episode |
+| Reward-scale check (diagnostic, not stored) | `python train.py --variant full --seed 0 --steps 30720 --reward-scale 1.0 --name scale1_s0` (and seed 1; compare with `--reward-scale 0.1`) | `results/train/<name>/progress.csv` (`train/entropy_loss`) |
 
 One training run took 2.3-3.3 h (250-365 steps/s) on an RTX 4060 Laptop GPU with a Ryzen 7 7435HS, 8 parallel environments.
 Evaluating all checkpoints of 15 runs takes about 15-40 min per condition.
@@ -69,7 +70,7 @@ Evaluating all checkpoints of 15 runs takes about 15-40 min per condition.
 | `evaluate.py` | Baselines, checkpoint evaluation, end-cause classification (flag / enemy / pit / timeout / truncated) |
 | `analyze.py` | Aggregate tables (incl. time left at the flag), permutation tests, figures (learning curves, robustness, end causes, death locations, settings comparison) |
 | `record.py` | Replays one evaluation episode and saves it as MP4 |
-| `test_env.py` | Checks reward wrappers against the game's own reward terms and seed reproducibility |
+| `test_env.py` | Checks reward wrappers against the game's own reward terms, seed reproducibility, and that the in-game clock ends a standing-still episode after 2,005 decisions |
 | `check_install.py` | Checks versions, GPU and the emulator |
 | `results/` | Raw per-episode evaluation results, training logs, aggregate tables |
 
