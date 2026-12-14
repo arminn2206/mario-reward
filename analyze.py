@@ -58,7 +58,10 @@ def summary_tables():
                          "flag_episodes": int((flags["variant"] == v).sum()),
                          "time_left_at_flag_mean": flags.loc[flags["variant"] == v, "time_left"].mean(),
                          "time_left_at_flag_sd": flags.loc[flags["variant"] == v, "time_left"].std()})
-        for label, data in [("final checkpoint (primary)", final), ("mean of last 3 checkpoints (secondary, chosen after seeing data)", last3)]:
+        bases = [("final checkpoint (primary)", final)]
+        if runs["steps"].nunique() > 1:
+            bases.append(("mean of last 3 checkpoints (secondary, chosen after seeing data)", last3))
+        for label, data in bases:
             a, b = data[data["variant"] == "full"], data[data["variant"] == "prog"]
             for metric in ["completion", "x_max"]:
                 stats.append({"condition": title, "comparison": "R_full vs R_prog", "basis": label, "metric": metric,

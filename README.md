@@ -49,7 +49,7 @@ Install PyTorch **before** `requirements.txt`, otherwise pip installs the CPU-on
 |---|---|---|
 | Baselines | `python evaluate.py` | `results/baselines.csv` |
 | Train one run | `python train.py --variant full --seed 0` | `checkpoints/full_s0/`, `results/train/full_s0/` |
-| Train all 15 runs | `python train.py ...` for variants full/prog/sparse × seeds 0-4 (see `run_all.bat`) | |
+| Train all 15 runs | `full_s0` with the command above, then `run_all.bat` (the other 14) | |
 | Atari-settings comparison | `python train.py --variant full --seed 0 --hparams zoo --name zoo_full_s0` (seeds 0-2) | |
 | Evaluate checkpoints | `python evaluate.py full_s0 prog_s0 ...` | `results/eval/1-1_p0.25/<run>.csv` |
 | Robustness | add `--sticky 0.5` or `--level 1-2` | `results/eval/1-1_p0.5/`, `results/eval/1-2_p0.25/` |
@@ -105,6 +105,7 @@ The Mario settings follow the documented World 1-1 settings of the Mario-PPO pro
 - Main evaluation: actions are **sampled** from the learned policy with fixed seeds (rl-baselines3-zoo practice for Atari). This stochasticity is part of the evaluated policy; no extra exploration is added.
 - Greedy evaluation (most likely action) of all 15 final agents is reported as well. It gives lower completion (R_full 37 %, R_prog 57 %, R_sparse 0 %), mainly because greedy policies get stuck at obstacles until the clock runs out (17-18 % of episodes vs. ≤ 1 % when sampled). The ranking of the reward variants is the same under both protocols.
 - Metrics per checkpoint: completion rate, furthest x, end cause; mean ± SD across the 5 seeds.
+- Evaluation is exactly reproducible (CPU, fixed seeds): re-running `evaluate.py` on the same checkpoints gives identical CSVs. Training ran on a GPU, where PyTorch does not guarantee bit-identical results, so re-training with the same seed can give somewhat different agents.
 
 ## Changes from the approved proposal
 

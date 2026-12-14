@@ -5,8 +5,6 @@ condition,comparison,basis,metric,R_full_mean,R_prog_mean,permutation_p
 "World 1-1, sticky p=0.25",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",x_max,2450.59,2767.41,0.04
 "World 1-1, p=0.25, greedy actions",R_full vs R_prog,final checkpoint (primary),completion,37.0,57.0,0.159
 "World 1-1, p=0.25, greedy actions",R_full vs R_prog,final checkpoint (primary),x_max,2336.64,2689.77,0.198
-"World 1-1, p=0.25, greedy actions",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",completion,37.0,57.0,0.159
-"World 1-1, p=0.25, greedy actions",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",x_max,2336.64,2689.77,0.198
 "World 1-1, sticky p=0.5",R_full vs R_prog,final checkpoint (primary),completion,21.0,35.0,0.206
 "World 1-1, sticky p=0.5",R_full vs R_prog,final checkpoint (primary),x_max,1871.39,2165.66,0.222
 "World 1-1, sticky p=0.5",R_full vs R_prog,"mean of last 3 checkpoints (secondary, chosen after seeing data)",completion,29.667,39.0,0.167
